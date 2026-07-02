@@ -48,18 +48,24 @@ $productsArchived = [];
 
 // 1 premiere 1increment produit
 
-function saisie($message)
+function saisie(string $message)
 {
     return readline($message);
 }
+function afficheErrors(array $errors)
+{
+    foreach ($errors as $error) {
+        echo "$error \n";
+    }
 
-function requierd(string $value, array &$errors, $errormess)
+}
+function requierd(string $value, array &$errors, string $errormess)
 {
     if (empty($value)) {
         $errors[] = $errormess;
     }
 }
-function unique($products, $value, array &$errors, $errormess, $key)
+function unique(array $products, string $value, array &$errors, string $errormess, string $key)
 {
     foreach ($products as $product) {
         if ($product[$key] == $value) {
@@ -79,14 +85,68 @@ function saveproduct(): void
         $libelle = saisie("Entez le libellé");
         requierd($libelle, $errors, "le champ est obligatoire");
         unique($products, $libelle, $errors, "ce libele existe déja", "libelle");
-        foreach ($errors as $error) {
-           echo "error \n";
+        $prix = saisie("Entez le prix");
+        $qte = saisie("Entez le quantite");
+        afficheErrors($errors);
+    } while (count($errors) != 0);
+    $product = [
+        "libelle" => $libelle,
+        "reference" => gernererReference($products),
+        "prix" => $prix,
+        "qte" => $qte,
+    ];
+    $products[] = $product;
+
+}
+function gernererReference(array $products)
+{
+    $taille = (count($products) + 1);
+    if ($taille <= 9) {
+        $refrence = "REF00";
+
+    } elseif ($taille <= 99) {
+        $refrence = "REF0";
+    } else {
+        $refrence = "REF";
+    }
+    return $refrence . $taille;
+}
+function suprimeproduct(array $tableaux, int $index): array
+{
+    return array_splice($tableaux, $index, 1)[0];
+}
+function recupereProduit(string $valeur, array $products): int
+{
+    foreach ($products as $index => $product) {
+        if ($product["libelle"] == $valeur) {
+            return $index;
         }
 
-    } while (count($errors[]) !== 0);
-    $products=[
-        "libelle"=>$libelle
-    ];
+    }
+    return -1;
+}
+
+function afficherAchiver(array $tableau): void
+{
+    foreach ($tableau as $tableau) {
+        echo "{$tableau['libelle']}" . "\n";
+    }
+}
+
+function archiver(): void
+{
+    global $tabAchiver, $products;
+    $valeur = saisie("Entrer le liblellé");
+    $indexprod = recupereProduit($valeur, $products);
+    if ($indexprod !== -1) {
+        $tabAchiver[] = suprimeproduct($products, $indexprod);
+       
+    } else {
+        echo "Ce produit n'existe pas!!";
+    }
 
 
 }
+saveproduct();
+archiver();
+afficherAchiver($tabAchiver);
