@@ -152,7 +152,7 @@ function archiver(): void
 saveproduct();
 archiver();
 afficherAchiver($tabAchiver);
-
+// increment 2 pour les clients
 function saveClient()
 {
     global $clients;
@@ -178,3 +178,26 @@ function saveClient()
 }
 
 saveClient();
+
+function clientsSansCommande(array $clients, array $commandes): void
+{
+    foreach ($clients as $indexClient => $client) {
+
+        $aUneCommande = false;
+        foreach ($commandes as $commande) {
+                if ($commande["client"] == $indexClient ) {
+
+                $aUneCommande = true;
+                    
+                }
+           
+            }
+
+        if (!$aUneCommande) {
+
+            echo $client["nomcomplet"] . PHP_EOL;
+
+        }
+    }
+}
+clientsSansCommande($clients,$commandes);
