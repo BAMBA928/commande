@@ -36,15 +36,15 @@ $paiements = [
 ];
 
 $products = [
-    0 => ['refernce' => 'REF001', 'libelle' => 'libelle1', 'prix' => 5000, 'qte' => 50],
-    1 => ['refernce' => 'REF002', 'libelle' => 'libelle2', 'prix' => 3000, 'qte' => 24],
+    0 => ['reference' => 'REF001', 'libelle' => 'libelle1', 'prix' => 5000, 'qte' => 50],
+    1 => ['reference' => 'REF002', 'libelle' => 'libelle2', 'prix' => 3000, 'qte' => 24],
 ];
 $clients = [
-    0 => ['nomcomplet' => 'bamba fall', 'tele' => '763640650', 'address' => 'Rufisque'],
-    1 => ['nomcomplet' => 'fatou faye', 'tele' => '704045768', 'address' => 'Dakar'],
+    0 => ['nomcomplet' => 'bamba fall', 'tele' => '763640650', 'adresse' => 'Rufisque'],
+    1 => ['nomcomplet' => 'fatou faye', 'tele' => '704045768', 'adresse' => 'Dakar'],
 ];
 
-$productsArchived = [];
+$tabAchiver = [];
 
 // 1 premiere 1increment produit
 
@@ -54,22 +54,23 @@ function saisie(string $message)
 }
 function afficheErrors(array $errors)
 {
-    foreach ($errors as $error) {
-        echo "$error \n";
+    foreach ($errors as $errorField) {
+        foreach ($errorField as $error)
+            echo "$error \n";
     }
 
 }
-function requierd(string $value, array &$errors, string $errormess)
+function requierd(string $value, array &$errors, string $errormess,string $fieledName = "libelle"):void
 {
     if (empty($value)) {
-        $errors[] = $errormess;
+        $errors[$fieledName]["requierd"] = $errormess;
     }
 }
-function unique(array $products, string $value, array &$errors, string $errormess, string $key)
+function unique(array $products, string $value, array &$errors, string $errormess, string $key):void
 {
     foreach ($products as $product) {
         if ($product[$key] == $value) {
-            $errors[] = $errormess;
+            $errors[$key]['unique'] = $errormess;
 
         }
 
@@ -91,27 +92,27 @@ function saveproduct(): void
     } while (count($errors) != 0);
     $product = [
         "libelle" => $libelle,
-        "reference" => gernererReference($products),
+        "reference" => genererReference($products),
         "prix" => $prix,
         "qte" => $qte,
     ];
     $products[] = $product;
 
 }
-function gernererReference(array $products)
+function genererReference(array $products)
 {
     $taille = (count($products) + 1);
     if ($taille <= 9) {
-        $refrence = "REF00";
+        $reference = "REF00";
 
     } elseif ($taille <= 99) {
         $refrence = "REF0";
     } else {
-        $refrence = "REF";
+        $reference = "REF";
     }
-    return $refrence . $taille;
+    return $reference . $taille;
 }
-function suprimeproduct(array $tableaux, int $index): array
+function suprimeproduct(array &$tableaux, int $index): array
 {
     return array_splice($tableaux, $index, 1)[0];
 }
@@ -126,9 +127,9 @@ function recupereProduit(string $valeur, array $products): int
     return -1;
 }
 
-function afficherAchiver(array $tableau): void
+function afficherAchiver(array $tableaux): void
 {
-    foreach ($tableau as $tableau) {
+    foreach ($tableaux as $tableau) {
         echo "{$tableau['libelle']}" . "\n";
     }
 }
@@ -136,6 +137,7 @@ function afficherAchiver(array $tableau): void
 function archiver(): void
 {
     global $tabAchiver, $products;
+
     $valeur = saisie("Entrer le liblellé");
     $indexprod = recupereProduit($valeur, $products);
     if ($indexprod !== -1) {
@@ -150,3 +152,29 @@ function archiver(): void
 saveproduct();
 archiver();
 afficherAchiver($tabAchiver);
+
+function saveClient()
+{
+    global $clients;
+    do {
+        $errors = [];
+        $nom = saisie("Entrer votre nom:");
+        requierd($nom, $errors, "Le nom est obligatoire", "nom");
+        $telephone = saisie("Entrer le telephone: ");
+        requierd($telephone, $errors, "Le telephone est obligatoire", "tele");
+        unique($clients, $telephone, $errors, "Le telephone exist deja", "tele");
+        $adress = saisie("Entrer votre adresse");
+        afficheErrors($errors);
+    } while (count($errors) != 0);
+
+    $Client = [
+        'nomcomplet' => $nom,
+        'tele' => $telephone,
+        'adresse' => $adress
+    ];
+
+    $clients[] = $Client;
+
+}
+
+saveClient();
